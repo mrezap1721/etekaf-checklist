@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>چک‌لیست تعاملی اعتکاف | مسجد جامع اصفهان</title>
+<style>
+:root {
+  --bg: #f3f6f4;
+  --surface: #ffffff;
+  --surface-2: #f7faf8;
+  --border: #dce5df;
+  --text: #0f241c;
+  --text-muted: #4b6359;
+  --primary: #0f766e;
+  --primary-soft: #e6f4f1;
+  --primary-dark: #115e59;
+  --accent: #b45309;
+  --accent-soft: #fef3c7;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --shadow: 0 6px 24px rgba(15, 36, 28, 0.06);
+  --radius: 15px;
+  --sidebar-w: 300px;
+  --font-scale: 1;
+}
+[data-theme="dark"] {
+  --bg: #081310;
+  --surface: #0f1f1b;
+  --surface-2: #162b25;
+  --border: #25443b;
+  --text: #eef7f3;
+  --text-muted: #93b3a7;
+  --primary: #2dd4bf;
+  --primary-soft: rgba(45, 212, 191, 0.14);
+  --primary-dark: #14b8a6;
+  --accent: #fbbf24;
+  --accent-soft: rgba(251, 191, 36, 0.14);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.85;
+  font-size: calc(15.5px * var(--font-scale));
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.read-progress { position: fixed; top: 0; right: 0; left: 0; height: 3px; z-index: 60; pointer-events: none; }
+.read-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.12s linear; }
+
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  z-index: 40;
+  transition: transform 0.25s ease;
+}
+.sidebar-header { padding: 18px 16px 14px; border-bottom: 1px solid var(--border); }
+.sidebar-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: var(--primary); }
+.brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+.drawer-close-btn {
+  display: none; width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-size: 17px; cursor: pointer; align-items: center; justify-content: center;
+}
+.progress-mini {
+  margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 11px; padding: 10px 12px;
+}
+.progress-mini-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+.bar-track { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); border-radius: 99px; transition: width 0.3s ease; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 10px 24px; }
+.nav-section-label { font-size: 11.5px; font-weight: 800; color: var(--text-muted); padding: 10px 10px 4px; }
+.nav-item {
+  width: 100%; text-align: right; background: transparent; border: none;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 11px; cursor: pointer;
+  color: var(--text); font-family: inherit; font-size: 13.8px; font-weight: 600;
+  transition: background 0.15s, color 0.15s; margin-bottom: 3px;
+}
+.nav-item:hover { background: var(--surface-2); }
+.nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+.nav-badge {
+  font-size: 11px; padding: 2px 7px; border-radius: 99px;
+  background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border);
+}
+.nav-item.active .nav-badge { background: var(--primary); color: #fff; border-color: var(--primary); }
+.nav-divider { height: 1px; background: var(--border); margin: 10px 8px; }
+.drawer-settings {
+  margin-top: 10px; padding: 10px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.font-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+.font-btns { display: flex; gap: 4px; }
+.font-btns button {
+  min-width: 34px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-family: inherit; font-weight: 800; cursor: pointer;
+}
+.font-btns button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.main-area { flex: 1; margin-right: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.menu-btn {
+  display: none; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: 17px;
+}
+.search-wrap { flex: 1; min-width: 190px; }
+.search-input {
+  width: 100%; padding: 9px 14px; border-radius: 11px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font-family: inherit; font-size: 14px; outline: none;
+}
+.search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer;
+  font-family: inherit; font-size: 13.5px; font-weight: 700; transition: all 0.15s;
+}
+.btn:hover { background: var(--surface-2); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.btn-danger-soft { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+.content-wrap { max-width: 980px; width: 100%; margin: 0 auto; padding: 24px 20px 72px; }
+
+.hero-card {
+  display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #1e3a5f 100%);
+  color: #fff; border-radius: 20px; padding: 26px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.hero-card h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+.hero-card p { font-size: 14.5px; opacity: 0.94; max-width: 740px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.stat-val { font-size: 25px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+.stat-lbl { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.cat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.cat-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow); }
+.cat-card-top { display: flex; align-items: center; gap: 11px; }
+.cat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--primary-soft); display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.cat-card h3 { font-size: 16px; font-weight: 800; }
+.cat-card p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+.cat-card-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--primary); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.filter-pill {
+  padding: 7px 13px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-family: inherit;
+  font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+.filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.check-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  margin-bottom: 10px; transition: all 0.15s; cursor: pointer;
+}
+.check-item:hover { border-color: var(--primary); }
+.check-item.checked { background: var(--success-soft); border-color: rgba(5, 150, 105, 0.35); }
+.check-box {
+  width: 22px; height: 22px; margin-top: 2px;
+  accent-color: var(--success); cursor: pointer; flex-shrink: 0;
+}
+.check-body { flex: 1; min-width: 0; }
+.check-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.check-title { font-weight: 700; font-size: 15px; }
+.check-item.checked .check-title { text-decoration: line-through; color: var(--text-muted); }
+.check-note { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.badge {
+  font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+}
+.badge-must { background: var(--danger-soft); color: var(--danger); }
+.badge-opt { background: var(--accent-soft); color: var(--accent); }
+.badge-cat { background: var(--primary-soft); color: var(--primary); }
+.check-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.icon-btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+  border-radius: 9px; width: 34px; height: 34px; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+}
+.icon-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.add-form {
+  display: grid; grid-template-columns: 1fr 160px auto; gap: 10px;
+  margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--border);
+}
+.input-ctl {
+  padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 14px;
+}
+
+.danger-box {
+  background: var(--danger-soft); border: 1px solid rgba(220, 38, 38, 0.3);
+  border-right: 4px solid var(--danger); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+}
+.tip-box {
+  background: var(--warning-soft); border: 1px solid rgba(217, 119, 6, 0.35);
+  border-right: 4px solid var(--warning); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+}
+
+.toast {
+  position: fixed; bottom: 22px; left: 22px; z-index: 90;
+  background: #0f241c; color: #fff; padding: 11px 18px; border-radius: 11px;
+  font-size: 13.5px; font-weight: 700; opacity: 0; pointer-events: none;
+  transform: translateY(10px); transition: all 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 35; }
+.overlay.show { display: block; }
+
+.mobile-bottom-nav {
+  display: none; position: fixed; bottom: 0; right: 0; left: 0; z-index: 45;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(5, 1fr); gap: 4px;
+}
+.mbn-btn {
+  background: transparent; border: none; border-radius: 10px; padding: 6px 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--text-muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.mbn-btn.active { color: var(--primary); background: var(--primary-soft); }
+.scroll-top-btn {
+  position: fixed; bottom: 78px; left: 16px; z-index: 42;
+  width: 44px; height: 44px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--primary); box-shadow: var(--shadow);
+  font-size: 19px; font-weight: 800; cursor: pointer; display: none; align-items: center; justify-content: center;
+}
+.scroll-top-btn.show { display: flex; }
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(100%); width: min(86vw, 325px); }
+  .sidebar.open { transform: translateX(0); }
+  .drawer-close-btn { display: inline-flex; }
+  .main-area { margin-right: 0; }
+  .menu-btn { display: inline-flex; }
+  .topbar-actions .hide-mobile { display: none; }
+  .mobile-bottom-nav { display: grid; }
+  .content-wrap { padding: 14px 12px 92px; }
+  .add-form { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .cat-grid { grid-template-columns: 1fr; }
+  .hero-logos img, .footer-logos img { height: 42px; }
+  .toast { bottom: 76px; left: 12px; right: 12px; text-align: center; }
+}
+@media print {
+  .sidebar, .topbar, .mobile-bottom-nav, .scroll-top-btn, .add-form, .check-actions, .filter-bar, .hero-actions, .btn { display: none !important; }
+  .main-area { margin-right: 0 !important; }
+  .card, .check-item { break-inside: avoid; box-shadow: none; }
+}
+
+.sidebar-logos {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #0d1714;
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.sidebar-logos img {
+  width: 100%;
+  height: 54px;
+  object-fit: contain;
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.hero-logos {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(8, 19, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px; padding: 8px 12px;
+}
+.hero-logos img { height: 54px; width: auto; object-fit: contain; }
+.site-footer {
+  margin-top: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow);
+}
+.footer-logos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #0d1714;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.footer-logos img { height: 56px; width: auto; object-fit: contain; }
+.footer-meta { font-size: 13px; color: var(--text-muted); }
+.footer-meta strong { color: var(--text); display: block; font-size: 14px; margin-bottom: 2px; }
+
+</style>
+</head>
+<body>
+<div class="read-progress"><div class="read-progress-fill" id="readProgressFill"></div></div>
+<div class="overlay" id="overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="منوی ناوبری">
+    <div class="sidebar-header">
+      <div class="sidebar-top-row">
+        <div class="brand">🕌 چک‌لیست اعتکاف</div>
+        <button class="drawer-close-btn" id="drawerCloseBtn" aria-label="بستن منو">✕</button>
+      </div>
+      <div class="brand-sub">ویژه معتکفین مسجد جامع اصفهان</div>
+      <div class="progress-mini">
+        <div class="progress-mini-row">
+          <span>پیشرفت آماده‌سازی</span>
+          <span id="overallPct">0%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="منو">☰</button>
+      <div class="search-wrap">
+        <input type="search" class="search-input" id="globalSearch" placeholder="جستجو در وسایل اعتکاف (مثلاً: زیرانداز، سحری، کارت ملی، دارو)...">
+      </div>
+      <div class="topbar-actions">
+        <button class="btn hide-mobile" id="bmNavBtn">🔖 نشان‌شده‌ها (<span id="bmCount">0</span>)</button>
+        <button class="btn hide-mobile" id="printBtn">🖨️ چاپ</button>
+        <button class="btn" id="themeBtn" aria-label="تغییر تم">🌙</button>
+      </div>
+    </header>
+    <main class="content-wrap" id="mainContent"></main>
+  </div>
+</div>
+
+<button class="scroll-top-btn" id="scrollTopBtn" aria-label="بازگشت به بالا">↑</button>
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+  <button class="mbn-btn" data-nav="dashboard"><span>🏠</span><span>خانه</span></button>
+  <button class="mbn-btn" data-nav="all"><span>📋</span><span>همه موارد</span></button>
+  <button class="mbn-btn" data-nav="bookmarks"><span>🔖</span><span>نشان‌ها</span></button>
+  <button class="mbn-btn" data-nav="rules"><span>🚫</span><span>ممنوعیات</span></button>
+  <button class="mbn-btn" id="mbnMenuBtn"><span>☰</span><span>دسته‌ها</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const LOGOS = {
+  center: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABHgAAAPfCAYAAAC8TH6bAAAaPElEQVR42u3YQQ0AIADEMMC/50PHklbCnrvbdgAAAADIehIAAAAAtBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEGDwAAAECcwQMAAAAQZ/AAAAAAxBk8AAAAAHEfN1oLum0n1P8AAAAASUVORK5CYII=",
+  foundation: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABKsAAAPfCAYAAAAIakrRAAAbNElEQVR42u3YMQEAIADDMMC/52GjRyKhZ++2HQAAAAAIeBIAAAAAUGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQYVYBAAAAkGFWAQAAAJBhVgEAAACQ8QE1ygu6SYHRCwAAAABJRU5ErkJggg=="
+};
+
+const CHECKLIST_DATA = {
+  categories: [
+    {
+      id: "sleep",
+      icon: "🛏️",
+      title: "۱. خواب و استراحت",
+      desc: "وسایل لازم برای خواب راحت و گرم در فضای مسجد",
+      items: [
+        { id: "s1", title: "زیرانداز یا تشک سبک مسافرتی", note: "ترجیحاً تاشو و عایق سرما", must: true },
+        { id: "s2", title: "پتو یا روانداز کوچک / کیسه‌خواب", note: "متناسب با سردی هوا (لایه گرم اضافه فراموش نشود)", must: true },
+        { id: "s3", title: "بالش کوچک یا بادی", note: "قابل حمل و کم‌حجم", must: true }
+      ]
+    },
+    {
+      id: "worship",
+      icon: "📖",
+      title: "۲. عبادت و مطالعه",
+      desc: "کتاب‌های دعا، مهر، جانماز و وسایل یادداشت‌برداری",
+      items: [
+        { id: "w1", title: "مهر نماز، جانماز و تسبیح (ذکرشمار یا دانه‌ای)", note: "", must: true },
+        { id: "w2", title: "قرآن جیبی", note: "", must: true },
+        { id: "w3", title: "مفاتیح‌الجنان یا کتاب دعا", note: "", must: true },
+        { id: "w4", title: "دفترچه یادداشت و خودکار / هایلایتر", note: "برای ثبت نکات جلسات", must: false },
+        { id: "w5", title: "کتاب مطالعه آزاد یا موضوعی", note: "مناسب استراحت‌های کوتاه", must: false }
+      ]
+    },
+    {
+      id: "clothing",
+      icon: "👕",
+      title: "۳. پوشاک و کفش",
+      desc: "لباس گرم و راحت مناسب فضای مسجد و وضوخانه",
+      items: [
+        { id: "c1", title: "لباس گرم، کاپشن، هودی یا ژاکت", note: "به‌ویژه برای سردی هوا در ساعات شب و سحر", must: true },
+        { id: "c2", title: "لباس راحت و چروک‌نشدنی", note: "مناسب فضای مسجد", must: true },
+        { id: "c3", title: "جوراب ضخیم و تمیز", note: "", must: true },
+        { id: "c4", title: "دمپایی یا صندل راحت جلو‌بسته", note: "مناسب وضوخانه و حیاط مسجد", must: true }
+      ]
+    },
+    {
+      id: "hygiene",
+      icon: "🧼",
+      title: "۴. بهداشت و مراقبت شخصی",
+      desc: "اقلام ضروری بهداشت فردی بدون بو و عطر تند",
+      items: [
+        { id: "h1", title: "مسواک، خمیردندان و نخ دندان", note: "", must: true },
+        { id: "h2", title: "حوله کوچک صورت و دست", note: "", must: true },
+        { id: "h3", title: "صابون مایع یا شامپو مسافرتی", note: "بدون بو/عطر تند", must: true },
+        { id: "h4", title: "شانه", note: "", must: false }
+      ]
+    },
+    {
+      id: "food",
+      icon: "🥤",
+      title: "۵. خوراکی، تغذیه و ظروف",
+      desc: "سحری شب اول و ظروف شخصی مورد نیاز",
+      items: [
+        { id: "f1", title: "سحری شب اول", note: "تهیه و همراه آوردن آن بر عهده خود معتکف است", must: true },
+        { id: "f2", title: "قاشق، چنگال و چاقوی یک‌بارمصرف", note: "", must: true },
+        { id: "f3", title: "لیوان شخصی", note: "", must: true }
+      ]
+    },
+    {
+      id: "docs",
+      icon: "🪪",
+      title: "۶. مدارک، دارو و وسایل ارتباطی",
+      desc: "مدارک پذیرش، داروهای شخصی و اقلام ضروری",
+      items: [
+        { id: "d1", title: "کارت ملی یا شناسنامه + کارت ورود", note: "برای پذیرش الزامی است", must: true },
+        { id: "d2", title: "داروهای شخصی و نسخه/توضیح حساسیت", note: "تحویل یا اطلاع به سرپرست گروه در صورت نیاز", must: true },
+        { id: "d3", title: "وجه نقد کم یا کارت بانکی", note: "در کیف کوچک امن", must: false }
+      ]
+    }
+  ],
+  forbidden: [
+    "آینه، عطر و هرگونه مواد معطر (مطلقاً ممنوع)",
+    "تلفن همراه هوشمند، لپ‌تاپ، تبلت، دوربین عکاسی و اسپیکر",
+    "میز و صندلی بزرگ و غیرتاشو، ساک و چمدان بزرگ و هرگونه وسیله حجیم، تیز و برنده",
+    "هرگونه وسایل بازی (اجازه ورود داده نخواهد شد)"
+  ],
+  tips: [
+    {
+      title: "برچسب نام و بسته‌بندی",
+      body: "روی مهر، تسبیح، قمقمه و کوله برچسب اسم بزنید و مایعات و خوراکی‌ها را داخل کیسه زیپ‌کیپ بگذارید تا نشت نکند."
+    }
+  ]
+};
+
+const STORAGE_KEY = "etekaf_checklist_v3";
+const state = {
+  view: "dashboard",
+  activeCat: null,
+  filter: "all",
+  search: "",
+  theme: "light",
+  fontScale: 1,
+  checked: {},
+  bookmarks: {},
+  customItems: []
+};
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (raw.checked) state.checked = raw.checked;
+    if (raw.bookmarks) state.bookmarks = raw.bookmarks;
+    if (raw.customItems) state.customItems = raw.customItems;
+    if (raw.theme) state.theme = raw.theme;
+    if (raw.fontScale) state.fontScale = raw.fontScale;
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.documentElement.style.setProperty("--font-scale", state.fontScale);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      checked: state.checked,
+      bookmarks: state.bookmarks,
+      customItems: state.customItems,
+      theme: state.theme,
+      fontScale: state.fontScale
+    }));
+  } catch (e) {}
+  updateProgressUI();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function getAllItems() {
+  const base = CHECKLIST_DATA.categories.flatMap(cat =>
+    cat.items.map(it => ({ ...it, catId: cat.id, catTitle: cat.title, catIcon: cat.icon, isCustom: false }))
+  );
+  const custom = state.customItems.map(it => {
+    const cat = CHECKLIST_DATA.categories.find(c => c.id === it.catId) || CHECKLIST_DATA.categories[0];
+    return { ...it, catId: cat.id, catTitle: cat.title, catIcon: cat.icon, isCustom: true };
+  });
+  return [...base, ...custom];
+}
+
+function updateProgressUI() {
+  const all = getAllItems();
+  const done = all.filter(it => !!state.checked[it.id]).length;
+  const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+  document.getElementById("overallPct").textContent = pct + "%";
+  document.getElementById("overallBar").style.width = pct + "%";
+  document.getElementById("bmCount").textContent = Object.values(state.bookmarks).filter(Boolean).length;
+}
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  const all = getAllItems();
+  const bmCount = Object.values(state.bookmarks).filter(Boolean).length;
+  let html = `
+    <div class="nav-section-label">بخش‌های اصلی</div>
+    <button class="nav-item ${state.view === "dashboard" ? "active" : ""}" data-view="dashboard">
+      <span>🏠</span><span style="flex:1">داشبورد و خلاصه</span>
+    </button>
+    <button class="nav-item ${state.view === "all" ? "active" : ""}" data-view="all">
+      <span>📋</span><span style="flex:1">همه وسایل</span><span class="nav-badge">${all.length}</span>
+    </button>
+    <button class="nav-item ${state.view === "bookmarks" ? "active" : ""}" data-view="bookmarks">
+      <span>🔖</span><span style="flex:1">نشان‌شده‌ها</span><span class="nav-badge">${bmCount}</span>
+    </button>
+    <button class="nav-item ${state.view === "rules" ? "active" : ""}" data-view="rules">
+      <span>🚫</span><span style="flex:1">ممنوعیات و توصیه‌ها</span>
+    </button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">دسته‌بندی وسایل</div>
+  `;
+  for (const cat of CHECKLIST_DATA.categories) {
+    const items = all.filter(i => i.catId === cat.id);
+    const done = items.filter(i => !!state.checked[i.id]).length;
+    const isActive = state.view === "category" && state.activeCat === cat.id;
+    html += `
+      <button class="nav-item ${isActive ? "active" : ""}" data-view="category" data-cat="${cat.id}">
+        <span>${cat.icon}</span><span style="flex:1">${cat.title}</span><span class="nav-badge">${done}/${items.length}</span>
+      </button>
+    `;
+  }
+  html += `
+    <div class="drawer-settings">
+      <div class="font-row">
+        <span>اندازه متن</span>
+        <div class="font-btns">
+          <button data-scale="0.92" class="${state.fontScale === 0.92 ? "active" : ""}">A-</button>
+          <button data-scale="1" class="${state.fontScale === 1 ? "active" : ""}">A</button>
+          <button data-scale="1.12" class="${state.fontScale === 1.12 ? "active" : ""}">A+</button>
+        </div>
+      </div>
+      <button class="btn btn-danger-soft" id="resetBtn" style="width:100%">🔄 ریست تیک‌ها</button>
+    </div>
+    <div class="sidebar-logos" aria-label="لوگوهای مؤسسه و مرکز">
+      <img src="${LOGOS.center}" alt="مرکز دانش‌آموزی مؤسسه فرهنگی شهید بهشتی">
+      <img src="${LOGOS.foundation}" alt="مؤسسه فرهنگی مظلوم آیت‌الله دکتر بهشتی">
+    </div>
+  `;
+  nav.innerHTML = html;
+
+  nav.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.view = btn.dataset.view;
+      state.activeCat = btn.dataset.cat || null;
+      closeDrawer();
+      render();
+    });
+  });
+  nav.querySelectorAll("[data-scale]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.fontScale = parseFloat(btn.dataset.scale);
+      document.documentElement.style.setProperty("--font-scale", state.fontScale);
+      saveState();
+      renderSidebar();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (confirm("همه تیک‌های چک‌لیست پاک شوند؟")) {
+      state.checked = {};
+      saveState();
+      showToast("تیک‌ها ریست شدند");
+      render();
+    }
+  });
+}
+
+function renderItemRow(it, showCat = true) {
+  const checked = !!state.checked[it.id];
+  const bookmarked = !!state.bookmarks[it.id];
+  return `
+    <div class="check-item ${checked ? "checked" : ""}" data-id="${it.id}">
+      <input type="checkbox" class="check-box" ${checked ? "checked" : ""} aria-label="${it.title}">
+      <div class="check-body">
+        <div class="check-title-row">
+          <span class="check-title">${it.title}</span>
+          <span class="badge ${it.must ? "badge-must" : "badge-opt"}">${it.must ? "ضروری" : "پیشنهادی"}</span>
+          ${showCat ? `<span class="badge badge-cat">${it.catIcon} ${it.catTitle}</span>` : ""}
+          ${it.isCustom ? `<span class="badge badge-cat">افزوده‌شده</span>` : ""}
+        </div>
+        ${it.note ? `<div class="check-note">${it.note}</div>` : ""}
+      </div>
+      <div class="check-actions">
+        <button class="icon-btn bm-btn ${bookmarked ? "active" : ""}" title="نشان کردن" data-bm="${it.id}">🔖</button>
+        ${it.isCustom ? `<button class="icon-btn del-btn" title="حذف" data-del="${it.id}">🗑️</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function bindItemEvents(container) {
+  container.querySelectorAll(".check-item").forEach(row => {
+    const id = row.dataset.id;
+    const cb = row.querySelector(".check-box");
+    const toggle = () => {
+      state.checked[id] = !state.checked[id];
+      saveState();
+      render();
+    };
+    cb.addEventListener("click", e => { e.stopPropagation(); toggle(); });
+    row.addEventListener("click", toggle);
+  });
+  container.querySelectorAll(".bm-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const id = btn.dataset.bm;
+      state.bookmarks[id] = !state.bookmarks[id];
+      saveState();
+      showToast(state.bookmarks[id] ? "به نشان‌شده‌ها اضافه شد" : "از نشان‌ها حذف شد");
+      render();
+    });
+  });
+  container.querySelectorAll(".del-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const id = btn.dataset.del;
+      state.customItems = state.customItems.filter(i => i.id !== id);
+      delete state.checked[id];
+      delete state.bookmarks[id];
+      saveState();
+      showToast("مورد دلخواه حذف شد");
+      render();
+    });
+  });
+}
+
+function renderAddForm(defaultCatId) {
+  const opts = CHECKLIST_DATA.categories.map(c =>
+    `<option value="${c.id}" ${c.id === defaultCatId ? "selected" : ""}>${c.icon} ${c.title}</option>`
+  ).join("");
+  return `
+    <form class="add-form" id="addCustomForm">
+      <input type="text" class="input-ctl" id="customTitle" placeholder="افزودن وسیله دلخواه..." required>
+      <select class="input-ctl" id="customCat">${opts}</select>
+      <button type="submit" class="btn btn-primary">➕ افزودن</button>
+    </form>
+  `;
+}
+
+function bindAddForm(container, defaultCatId) {
+  const form = container.querySelector("#addCustomForm");
+  if (!form) return;
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const title = form.querySelector("#customTitle").value.trim();
+    const catId = form.querySelector("#customCat").value || defaultCatId;
+    if (!title) return;
+    state.customItems.push({
+      id: "custom_" + Date.now(),
+      title,
+      note: "مورد شخصی‌سازی‌شده توسط شما",
+      must: false,
+      catId
+    });
+    saveState();
+    showToast("وسیله جدید به چک‌لیست اضافه شد");
+    render();
+  });
+}
+
+function renderFooter() {
+  return `
+    <footer class="site-footer">
+      <div class="footer-meta">
+        <strong>مؤسسه فرهنگی مظلوم آیت‌الله دکتر بهشتی و مرکز دانش‌آموزی شهید بهشتی (ره)</strong>
+        <span>چک‌لیست تعاملی ویژه معتکفین مسجد جامع اصفهان</span>
+      </div>
+      <div class="footer-logos">
+        <img src="${LOGOS.center}" alt="مرکز دانش‌آموزی مؤسسه فرهنگی شهید بهشتی">
+        <img src="${LOGOS.foundation}" alt="مؤسسه فرهنگی مظلوم آیت‌الله دکتر بهشتی">
+      </div>
+    </footer>
+  `;
+}
+
+function render() {
+  renderSidebar();
+  updateProgressUI();
+  const main = document.getElementById("mainContent");
+  const all = getAllItems();
+  const doneCount = all.filter(i => !!state.checked[i.id]).length;
+  const mustItems = all.filter(i => i.must);
+  const mustDone = mustItems.filter(i => !!state.checked[i.id]).length;
+
+  if (state.search.trim()) {
+    const q = state.search.trim().toLowerCase();
+    const matches = all.filter(i =>
+      i.title.toLowerCase().includes(q) || (i.note || "").toLowerCase().includes(q) || i.catTitle.toLowerCase().includes(q)
+    );
+    main.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:20px;margin-bottom:6px">نتایج جستجو برای «${state.search}»</h2>
+        <p style="color:var(--text-muted);margin-bottom:14px">${matches.length} مورد پیدا شد</p>
+        ${matches.length ? matches.map(i => renderItemRow(i, true)).join("") : `<p style="color:var(--text-muted)">موردی یافت نشد.</p>`}
+      </div>
+      ${renderFooter()}
+    `;
+    bindItemEvents(main);
+    return;
+  }
+
+  if (state.view === "dashboard") {
+    main.innerHTML = `
+      <section class="hero-card">
+        <div class="hero-top">
+          <div>
+            <h1>چک‌لیست تعاملی وسایل اعتکاف</h1>
+            <p>همه وسایل ضروری و پیشنهادی را دسته‌بندی‌شده ببینید، تیک بزنید، موارد دلخواه اضافه کنید و ممنوعیات و توصیه‌ها را مرور نمایید.</p>
+          </div>
+          <div class="hero-logos">
+            <img src="${LOGOS.center}" alt="مرکز دانش‌آموزی مؤسسه فرهنگی شهید بهشتی">
+            <img src="${LOGOS.foundation}" alt="مؤسسه فرهنگی مظلوم آیت‌الله دکتر بهشتی">
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-success" id="goAllBtn">📋 شروع تیک زدن (${doneCount}/${all.length})</button>
+          <button class="btn" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.3)" id="goRulesBtn">🚫 ممنوعیات و توصیه‌ها</button>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card"><div class="stat-val">${doneCount} / ${all.length}</div><div class="stat-lbl">وسایل آماده‌شده</div></div>
+        <div class="stat-card"><div class="stat-val">${mustDone} / ${mustItems.length}</div><div class="stat-lbl">اقلام ضروری تیک‌خورده</div></div>
+        <div class="stat-card"><div class="stat-val">${CHECKLIST_DATA.categories.length}</div><div class="stat-lbl">دسته‌بندی موضوعی</div></div>
+        <div class="stat-card"><div class="stat-val">${state.customItems.length}</div><div class="stat-lbl">مورد افزوده‌شده شخصی</div></div>
+      </section>
+
+      <section class="cat-grid">
+        ${CHECKLIST_DATA.categories.map(cat => {
+          const items = all.filter(i => i.catId === cat.id);
+          const d = items.filter(i => !!state.checked[i.id]).length;
+          const pct = items.length ? Math.round((d / items.length) * 100) : 0;
+          return `
+            <div class="cat-card" data-open-cat="${cat.id}">
+              <div class="cat-card-top">
+                <div class="cat-icon">${cat.icon}</div>
+                <div><h3>${cat.title}</h3><div style="font-size:12px;color:var(--text-muted)">${d} از ${items.length} آماده</div></div>
+              </div>
+              <p>${cat.desc}</p>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              <div class="cat-card-meta"><span>${pct}% تکمیل</span><span>مشاهده ←</span></div>
+            </div>
+          `;
+        }).join("")}
+      </section>
+      ${renderFooter()}
+    `;
+    main.querySelector("#goAllBtn").addEventListener("click", () => { state.view = "all"; render(); });
+    main.querySelector("#goRulesBtn").addEventListener("click", () => { state.view = "rules"; render(); });
+    main.querySelectorAll("[data-open-cat]").forEach(el => {
+      el.addEventListener("click", () => { state.view = "category"; state.activeCat = el.dataset.openCat; render(); });
+    });
+    return;
+  }
+
+  if (state.view === "rules") {
+    main.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:21px;margin-bottom:14px">🚫 موارد اکیداً ممنوع</h2>
+        ${CHECKLIST_DATA.forbidden.map(item => `<div class="danger-box">• ${item}</div>`).join("")}
+      </div>
+      <div class="card">
+        <h2 style="font-size:21px;margin-bottom:14px">💡 توصیه‌ها و نکات اجرایی و محیطی</h2>
+        ${CHECKLIST_DATA.tips.map(t => `<div class="tip-box"><strong>${t.title}:</strong> ${t.body}</div>`).join("")}
+      </div>
+      ${renderFooter()}
+    `;
+    return;
+  }
+
+  if (state.view === "bookmarks") {
+    const items = all.filter(i => !!state.bookmarks[i.id]);
+    main.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:20px;margin-bottom:10px">🔖 وسایل نشان‌شده</h2>
+        ${items.length ? items.map(i => renderItemRow(i, true)).join("") : `<p style="color:var(--text-muted)">هنوز موردی را نشان نکرده‌اید. روی آیکون 🔖 کنار هر وسیله بزنید.</p>`}
+      </div>
+      ${renderFooter()}
+    `;
+    bindItemEvents(main);
+    return;
+  }
+
+  let items = all;
+  let heading = "📋 چک‌لیست کامل وسایل اعتکاف";
+  let sub = "همه دسته‌ها در یک نمای یکپارچه";
+  let defaultCatId = CHECKLIST_DATA.categories[0].id;
+
+  if (state.view === "category" && state.activeCat) {
+    const cat = CHECKLIST_DATA.categories.find(c => c.id === state.activeCat) || CHECKLIST_DATA.categories[0];
+    items = all.filter(i => i.catId === cat.id);
+    heading = `${cat.icon} ${cat.title}`;
+    sub = cat.desc;
+    defaultCatId = cat.id;
+  }
+
+  if (state.filter === "must") items = items.filter(i => i.must);
+  if (state.filter === "todo") items = items.filter(i => !state.checked[i.id]);
+  if (state.filter === "done") items = items.filter(i => !!state.checked[i.id]);
+
+  const catDone = items.filter(i => !!state.checked[i.id]).length;
+
+  main.innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <h2 style="font-size:21px">${heading}</h2>
+          <p style="font-size:13.5px;color:var(--text-muted)">${sub} — ${catDone} از ${items.length} تیک خورده</p>
+        </div>
+        <button class="btn btn-soft" id="checkAllVisBtn">✓ تیک زدن موارد نمایش‌داده‌شده</button>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-pill ${state.filter === "all" ? "active" : ""}" data-f="all">همه</button>
+        <button class="filter-pill ${state.filter === "must" ? "active" : ""}" data-f="must">فقط ضروری</button>
+        <button class="filter-pill ${state.filter === "todo" ? "active" : ""}" data-f="todo">باقی‌مانده</button>
+        <button class="filter-pill ${state.filter === "done" ? "active" : ""}" data-f="done">آماده‌شده</button>
+      </div>
+      <div>${items.length ? items.map(i => renderItemRow(i, state.view === "all")).join("") : `<p style="color:var(--text-muted)">موردی در این فیلتر وجود ندارد.</p>`}</div>
+      ${renderAddForm(defaultCatId)}
+    </div>
+    ${renderFooter()}
+  `;
+
+  main.querySelectorAll(".filter-pill").forEach(btn => {
+    btn.addEventListener("click", () => { state.filter = btn.dataset.f; render(); });
+  });
+  main.querySelector("#checkAllVisBtn").addEventListener("click", () => {
+    items.forEach(i => { state.checked[i.id] = true; });
+    saveState();
+    showToast("موارد نمایش‌داده‌شده تیک خوردند");
+    render();
+  });
+  bindItemEvents(main);
+  bindAddForm(main, defaultCatId);
+}
+
+function openDrawer() {
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("overlay").classList.add("show");
+}
+function closeDrawer() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+document.getElementById("menuBtn").addEventListener("click", openDrawer);
+document.getElementById("mbnMenuBtn").addEventListener("click", openDrawer);
+document.getElementById("drawerCloseBtn").addEventListener("click", closeDrawer);
+document.getElementById("overlay").addEventListener("click", closeDrawer);
+
+document.getElementById("globalSearch").addEventListener("input", e => {
+  state.search = e.target.value;
+  render();
+});
+document.getElementById("bmNavBtn").addEventListener("click", () => {
+  state.search = "";
+  document.getElementById("globalSearch").value = "";
+  state.view = "bookmarks";
+  render();
+});
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+document.getElementById("themeBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+  saveState();
+});
+
+document.querySelectorAll(".mobile-bottom-nav .mbn-btn[data-nav]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.search = "";
+    document.getElementById("globalSearch").value = "";
+    state.view = btn.dataset.nav;
+    render();
+  });
+});
+
+const scrollBtn = document.getElementById("scrollTopBtn");
+window.addEventListener("scroll", () => {
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+  document.getElementById("readProgressFill").style.width = pct + "%";
+  scrollBtn.classList.toggle("show", window.scrollY > 260);
+});
+scrollBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+loadState();
+render();
+</script>
+</body>
+</html>
